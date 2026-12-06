@@ -307,7 +307,7 @@ public sealed partial class Test262File : IEquatable<Test262File>
             }
             catch (Exception ex)
             {
-                throw new ArgumentException($"Could not lod YAML content from file {fileName}: {ex.Message}", ex);
+                throw new ArgumentException($"Could not load YAML content from file {fileName}: {ex.Message}", ex);
             }
         }
 
