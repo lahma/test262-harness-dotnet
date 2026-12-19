@@ -18,16 +18,16 @@ The repository uses a [Fallout](https://fallout.build/) build (`build/_build.csp
 
 Five projects in `Test262Harness.sln` form a layered pipeline:
 
-1. **`src/Test262Harness`** (library, `netstandard2.0;net8.0`) — the core. Parses test262 files and exposes them as a stream.
+1. **`src/Test262Harness`** (library, `netstandard2.0;net10.0`) — the core. Parses test262 files and exposes them as a stream.
    - `Test262Stream` enumerates `.js` test files from a `Zio` `IFileSystem`. Construct via `FromDirectory`, `FromZipArchive`, or `FromFileSystem`. `Test262StreamExtensions.FromGitHub(commitSha)` downloads `https://github.com/tc39/test262/archive/{sha}.zip` into the temp directory and wraps it.
    - `Test262File.FromStream` parses the YAML frontmatter (`/*--- ... ---*/`) and yields one or two instances per file (script files produce both a sloppy and a `"use strict"`-prefixed variant when `GenerateInverseStrictTestCase` is on; modules yield exactly one).
    - `Test262Runner` is an opt-in parallel executor — callers supply `Execute`, `ShouldThrow`, `IsParseError/IsResolutionError/IsRuntimeError`, and `IsIgnored` callbacks via `Test262RunnerOptions`, and it sorts results into `TestExecutionSummary` buckets (allowed/disallowed × success/failure/false-positive/false-negative).
 
-2. **`src/Test262Harness.Generator`** (library, `net8.0`) — converts a `Test262Stream` into generated NUnit source files using Fluid (Liquid) templates embedded from `Templates/{TestFramework}/{Test262Test,Tests}.liquid`. Driven by `TestSuiteGenerator.Generate`, which groups tests per top-level test262 subdirectory and emits one `.generated.cs` per subdirectory plus a shared bootstrap file. `TestFramework` enum currently only has `NUnit` — adding a framework means dropping a parallel template directory.
+2. **`src/Test262Harness.Generator`** (library, `net10.0`) — converts a `Test262Stream` into generated NUnit source files using Fluid (Liquid) templates embedded from `Templates/{TestFramework}/{Test262Test,Tests}.liquid`. Driven by `TestSuiteGenerator.Generate`, which groups tests per top-level test262 subdirectory and emits one `.generated.cs` per subdirectory plus a shared bootstrap file. `TestFramework` enum currently only has `NUnit` — adding a framework means dropping a parallel template directory.
 
 3. **`src/Test262Harness.Console`** (`net10.0`, packed as a `dotnet tool` named `test262`) — Spectre.Console CLI. Sole command is `generate`, which loads `Test262Harness.settings.json` from the working directory (overrides via CLI flags), builds a `Test262Stream` from either `SuiteGitSha` or `SuiteDirectory`, and runs the generator. End users add this tool to their test project (`dotnet tool add Test262Harness.Console`) and run `dotnet test262 generate` — see README for the full consumer workflow.
 
-4. **`src/Test262Harness.Runner`** (exe, `net8.0`, not packed) — secondary runner using `JavaScriptEngineSwitcher` (Jint / Jurassic / NiL). Not the primary product; the README points users at downstream projects (Jint, esprima-dotnet, acornima) that consume the generator and supply their own engine integration.
+4. **`src/Test262Harness.Runner`** (exe, `net10.0`, not packed) — secondary runner using `JavaScriptEngineSwitcher` (Jint / Jurassic / NiL). Not the primary product; the README points users at downstream projects (Jint, esprima-dotnet, acornima) that consume the generator and supply their own engine integration.
 
 5. **`test/Test262Harness.Tests`** — NUnit + FluentAssertions. Globally enables `using NUnit.Framework;` and `using FluentAssertions;` via `<Using>` items in the csproj.
 
