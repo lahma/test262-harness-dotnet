@@ -1,5 +1,4 @@
-﻿using System.Runtime.CompilerServices;
-using System.Text.RegularExpressions;
+﻿using System.Text.RegularExpressions;
 using Test262Harness.TestSuite.Generator;
 using Zio;
 using Zio.FileSystems;
@@ -111,16 +110,11 @@ public partial class TestSuiteGeneratorTests
         return string.Join("\n", lines).TrimStart('\n');
     }
 
-    private static SettingsTask VerifyOutput(string output, [CallerMemberName] string? testName = null) =>
-        Verifier.Verify(output, "cs")
-            .UseDirectory("Snapshots")
-            .UseMethodName(testName!);
-
     [Test]
     public async Task DefaultSettingsEmitsNoNonParallelizable()
     {
         var output = await GenerateBuiltInsOutput(new TestSuiteGeneratorOptions());
-        await VerifyOutput(output);
+        Snapshot.Verify(output, "cs");
     }
 
     [Test]
@@ -130,7 +124,7 @@ public partial class TestSuiteGeneratorTests
         {
             NonParallelFeatures = ["Atomics.waitAsync"],
         });
-        await VerifyOutput(output);
+        Snapshot.Verify(output, "cs");
     }
 
     [Test]
@@ -140,7 +134,7 @@ public partial class TestSuiteGeneratorTests
         {
             NonParallelFlags = ["async"],
         });
-        await VerifyOutput(output);
+        Snapshot.Verify(output, "cs");
     }
 
     [Test]
@@ -150,7 +144,7 @@ public partial class TestSuiteGeneratorTests
         {
             NonParallelFiles = ["built-ins/Atomics/waitAsync/*.js"],
         });
-        await VerifyOutput(output);
+        Snapshot.Verify(output, "cs");
     }
 
     [Test]
@@ -160,7 +154,7 @@ public partial class TestSuiteGeneratorTests
         {
             NonParallelFiles = ["built-ins/Atomics/waitAsync/descriptor.js"],
         });
-        await VerifyOutput(output);
+        Snapshot.Verify(output, "cs");
     }
 
     [Test]
@@ -171,7 +165,7 @@ public partial class TestSuiteGeneratorTests
             ExcludedFeatures = ["Atomics.waitAsync"],
             NonParallelFeatures = ["Atomics.waitAsync"],
         });
-        await VerifyOutput(output);
+        Snapshot.Verify(output, "cs");
     }
 
     [Test]
@@ -181,7 +175,7 @@ public partial class TestSuiteGeneratorTests
         {
             TestFramework = TestFramework.TUnit,
         });
-        await VerifyOutput(output);
+        Snapshot.Verify(output, "cs");
     }
 
     [Test]
@@ -193,7 +187,7 @@ public partial class TestSuiteGeneratorTests
             ExcludedFeatures = ["Atomics.waitAsync"],
             NonParallelFlags = ["async"],
         });
-        await VerifyOutput(output);
+        Snapshot.Verify(output, "cs");
     }
 
     [Test]
@@ -203,7 +197,7 @@ public partial class TestSuiteGeneratorTests
         {
             TestFramework = TestFramework.TUnit,
         });
-        await VerifyOutput(output);
+        Snapshot.Verify(output, "cs");
     }
 
     [Test]
@@ -214,7 +208,7 @@ public partial class TestSuiteGeneratorTests
             TestFramework = TestFramework.TUnit,
             Parallel = false,
         });
-        await VerifyOutput(output);
+        Snapshot.Verify(output, "cs");
     }
 
     [Test]

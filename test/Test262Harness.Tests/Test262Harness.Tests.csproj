@@ -13,14 +13,18 @@
     <PackageReference Include="NUnit" />
     <PackageReference Include="NUnit3TestAdapter" />
     <PackageReference Include="NUnit.Analyzers" PrivateAssets="all"  />
-    <PackageReference Include="Verify.NUnit" />
+    <PackageReference Include="DiffPlex" />
     <PackageReference Include="coverlet.collector" PrivateAssets="all" />
   </ItemGroup>
 
   <ItemGroup>
     <Using Include="FluentAssertions" />
     <Using Include="NUnit.Framework" />
-    <Using Include="VerifyNUnit" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Snapshot reads its files from here; [CallerFilePath] is not a usable source path in a deterministic build. -->
+    <AssemblyMetadata Include="ProjectDirectory" Value="$(MSBuildProjectDirectory)" />
   </ItemGroup>
 
   <ItemGroup>
