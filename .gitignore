@@ -34,3 +34,6 @@ node_modules
 temp
 
 .fallout/temp/
+
+# Snapshot test output, written when a test's text differs from its *.verified.* file
+*.received.*

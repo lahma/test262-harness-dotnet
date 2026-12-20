@@ -26,7 +26,6 @@
 *.conf    eol=lf
 dotnet-test-nunit eol=lf
 
-# Verify snapshot files must keep LF line endings; Verify.NUnit >= 31.21.0
-# rejects CR in these files instead of normalizing it.
+# Snapshot writes *.received.* files with LF line endings; keep the verified files LF too, so an accepted
+# received file is byte for byte the verified file it replaces.
 *.verified.* eol=lf
-*.received.* eol=lf

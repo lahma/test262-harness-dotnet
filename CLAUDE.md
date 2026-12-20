@@ -30,6 +30,7 @@ Five projects in `Test262Harness.sln` form a layered pipeline:
 4. **`src/Test262Harness.Runner`** (exe, `net10.0`, not packed) — secondary runner using `JavaScriptEngineSwitcher` (Jint / Jurassic / NiL). Not the primary product; the README points users at downstream projects (Jint, esprima-dotnet, acornima) that consume the generator and supply their own engine integration.
 
 5. **`test/Test262Harness.Tests`** — NUnit + FluentAssertions. Globally enables `using NUnit.Framework;` and `using FluentAssertions;` via `<Using>` items in the csproj.
+   - Generated code is snapshot-tested with `Snapshot.Verify` (`Snapshot.cs`, a small helper on DiffPlex) against `Snapshots/{Class}.{Method}.verified.cs`. A failing test writes a `*.received.cs` file next to the verified file; copy it over the verified file to accept the change. Don't bring back Verify: it was dropped because of its license.
 
 ## Conventions
 
