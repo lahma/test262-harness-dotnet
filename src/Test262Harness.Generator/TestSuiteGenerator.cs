@@ -99,18 +99,16 @@ public class TestSuiteGenerator
 
     public async Task<(int TotalTestCaseCount, int IgnoreCount)> Generate(Test262Stream stream)
     {
-        var templateOptions = new TemplateOptions
-        {
-            MemberAccessStrategy = UnsafeMemberAccessStrategy.Instance,
-        };
-
-        templateOptions.Filters.AddFilter("methodName", (input, _, _) =>
-        {
-            var testFile = (Test262File) input.ToObjectValue();
-            var name = testFile.FileName.Replace(Path.GetExtension(testFile.FileName), "");
-            var cleaned = ConversionUtilities.ConvertToUpperCamelCase(name);
-            return new ValueTask<FluidValue>(new StringValue(cleaned));
-        });
+        // Fluid's default member access strategy reads the public properties of any type the templates use.
+        var templateOptions = new TemplateOptionsBuilder()
+            .AddFilter("methodName", (input, _, context) =>
+            {
+                var testFile = (Test262File) input.ToObjectValue(context);
+                var name = testFile.FileName.Replace(Path.GetExtension(testFile.FileName), "");
+                var cleaned = ConversionUtilities.ConvertToUpperCamelCase(name);
+                return new ValueTask<FluidValue>(StringValue.Create(cleaned));
+            })
+            .Build();
 
         var (bootstrapTemplate, bootstrapHash) = await GetTemplate("Test262Test");
 
@@ -183,7 +181,7 @@ public class TestSuiteGenerator
         context.SetValue("Namespace", _options.Namespace);
         context.SetValue("Parallel", _options.Parallel);
         context.SetValue("CommandLine", Environment.CommandLine);
-        context.SetValue("Version", typeof(TestSuiteGenerator).Assembly.GetName().Version);
+        context.SetValue("Version", typeof(TestSuiteGenerator).Assembly.GetName().Version?.ToString() ?? "");
         context.SetValue("SettingsFile", _usedSettingsFilePath ?? "<none>");
         context.SetValue("SuiteGitSha", _options.SuiteGitSha);
         context.SetValue("SuiteDirectory", _options.SuiteDirectory);
