@@ -21,7 +21,8 @@ public sealed class Test262StreamOptions
     public static string[] DefaultSubDirectories => ["annexB", "built-ins", "intl402", "language"];
 
     /// <summary>
-    /// Subdirectories to search. Defaults to <see cref="DefaultSubDirectories"/>.
+    /// Subdirectories to search. Defaults to <see cref="DefaultSubDirectories"/>. Enumerating the test files throws
+    /// a <see cref="DirectoryNotFoundException"/> when the suite does not have one of them.
     /// </summary>
     public string[] SubDirectories { get; set; } = DefaultSubDirectories;
 

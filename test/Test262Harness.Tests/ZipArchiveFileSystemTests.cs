@@ -93,6 +93,16 @@ public class ZipArchiveFileSystemTests
     }
 
     [Test]
+    public void ReportsASubDirectoryThatDoesNotExist()
+    {
+        var stream = CreateStream();
+
+        var act = () => stream.GetTestFiles(["language", "langauge"]).ToList();
+
+        act.Should().Throw<DirectoryNotFoundException>().WithMessage("*`test/langauge`*");
+    }
+
+    [Test]
     public void ThrowsForUnknownFile()
     {
         var stream = CreateStream();

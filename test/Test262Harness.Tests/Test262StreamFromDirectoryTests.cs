@@ -1,7 +1,7 @@
 namespace Test262Harness.Tests;
 
 /// <summary>
-/// Covers the ways to write the path of a suite that is a directory on disk.
+/// Covers a suite that is a directory on disk: the ways to write its path, and what is reported as missing.
 /// </summary>
 public class Test262StreamFromDirectoryTests
 {
@@ -66,5 +66,19 @@ public class Test262StreamFromDirectoryTests
     {
         var act = () => Test262Stream.FromDirectory($"{_relativePath}-missing");
         act.Should().Throw<DirectoryNotFoundException>().WithMessage($"*{_relativePath}-missing*");
+    }
+
+    [Test]
+    public void ReportsASubDirectoryThatDoesNotExist()
+    {
+        var stream = Test262Stream.FromDirectory(FullPath, options => options.SubDirectories = ["language", "langauge"]);
+        stream.Invoking(x => x.GetTestFiles().ToList()).Should().Throw<DirectoryNotFoundException>().WithMessage("*`test/langauge`*");
+    }
+
+    [Test]
+    public void ReportsADefaultSubDirectoryThatDoesNotExist()
+    {
+        var stream = Test262Stream.FromDirectory(FullPath);
+        stream.Invoking(x => x.GetTestFiles().ToList()).Should().Throw<DirectoryNotFoundException>().WithMessage("*`test/annexB`*");
     }
 }

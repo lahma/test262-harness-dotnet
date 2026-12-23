@@ -31,7 +31,7 @@ public class GenerateCommandTests
         Directory.Delete(_directory, recursive: true);
     }
 
-    private async Task ShouldGenerate(string targetPath, params string[] arguments)
+    private async Task<(int ExitCode, string Output)> Generate(string targetPath, params string[] arguments)
     {
         var startInfo = new ProcessStartInfo("dotnet")
         {
@@ -56,7 +56,14 @@ public class GenerateCommandTests
         var error = process.StandardError.ReadToEndAsync();
         await process.WaitForExitAsync();
 
-        process.ExitCode.Should().Be(0, "the tool wrote {0}", await output + await error);
+        return (process.ExitCode, await output + await error);
+    }
+
+    private async Task ShouldGenerate(string targetPath, params string[] arguments)
+    {
+        var (exitCode, output) = await Generate(targetPath, arguments);
+
+        exitCode.Should().Be(0, "the tool wrote {0}", output);
         File.Exists(Path.Combine(_directory, targetPath, "Tests262Harness.Tests.language.generated.cs")).Should().BeTrue();
     }
 
@@ -74,5 +81,16 @@ public class GenerateCommandTests
         ZipFile.CreateFromDirectory(SuiteDirectory, $"{SuiteDirectory}.zip", CompressionLevel.Fastest, includeBaseDirectory: true);
 
         await ShouldGenerate("from-archive", "--test262Sha", "abc123");
+    }
+
+    [Test]
+    public async Task FailsWhenTheSuiteDoesNotHaveASubDirectory()
+    {
+        await File.WriteAllTextAsync(Path.Combine(_directory, "typo.json"), """{ "SubDirectories": ["langauge"] }""");
+
+        var (exitCode, output) = await Generate("from-typo", "--settings", "typo.json", "--test262Directory", SuiteDirectory);
+
+        exitCode.Should().NotBe(0, "the tool wrote {0}", output);
+        output.Should().Contain("test/langauge");
     }
 }

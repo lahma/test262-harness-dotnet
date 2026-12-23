@@ -184,7 +184,7 @@ List of most important things you can tweak in configuration file:
 | Namespace           | Test262Harness.TestSuite | Namespace for the generated source files                                                             |
 | TestFramework       | NUnit                    | Test framework to generate for: `NUnit` or `TUnit` (with xUnit assertions)                           |
 | Parallel            | true                     | Whether to run the generated tests in parallel (see attribute mapping below)                         |
-| SubDirectories      | `["annexB", "built-ins", "intl402", "language"]` | Sub-directories of test262's `test/` directory to generate from; add `"staging"` to also import the staged tests |
+| SubDirectories      | `["annexB", "built-ins", "intl402", "language"]` | Sub-directories of test262's `test/` directory to generate from, all of which have to exist; add `"staging"` to also import the staged tests |
 | ExcludedFeatures    | []                       | Any [feature](https://github.com/tc39/test262/blob/main/CONTRIBUTING.md#features) you want to ignore |
 | ExcludedFlags       | []                       | Any [flag](https://github.com/tc39/test262/blob/main/CONTRIBUTING.md#flags) you want to ignore       |
 | ExcludedDirectories | []                       | Any sub-directory you would like to ignore, for example annexB                                       |
@@ -194,7 +194,7 @@ List of most important things you can tweak in configuration file:
 | NonParallelFlags    | []                       | Flags whose generated test methods should be isolated from the parallel run                          |
 | NonParallelFiles    | []                       | Specific files (exact path or glob) whose generated test methods should be isolated                  |
 
-`SuiteDirectory` is an absolute path, or one relative to the directory you run the tool in. The generated tests read the suite from the same place. A relative path is written into them as a full path, so generate them on the machine that runs them. On Windows, write `C:/work/test262`; `/mnt/c/work/test262`, the only form that versions up to 1.5.0 accept there, still works.
+`SuiteDirectory` is an absolute path, or one relative to the directory you run the tool in. For a checkout of only a part of test262, set `SubDirectories` to the directories it has. The generated tests read the suite from the same place. A relative path is written into them as a full path, so generate them on the machine that runs them. On Windows, write `C:/work/test262`; `/mnt/c/work/test262`, the only form that versions up to 1.5.0 accept there, still works.
 
 The generated attributes differ by framework:
 

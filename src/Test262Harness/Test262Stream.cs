@@ -151,6 +151,7 @@ public sealed class Test262Stream
     {
         subDirectories ??= Options.SubDirectories;
 
+        var fileSystem = Options.FileSystem;
         var fileFilter = Options.FileFilter;
         bool SearchPredicate(ref FileSystemItem item) => item.FullName.EndsWith(".js", StringComparison.OrdinalIgnoreCase)
                                                          && !item.FullName.Contains("_FIXTURE", StringComparison.OrdinalIgnoreCase)
@@ -159,7 +160,16 @@ public sealed class Test262Stream
         IEnumerable<FileSystemItem> result = [];
         foreach (var subDirectory in subDirectories)
         {
-            result = result.Concat(Options.FileSystem.EnumerateItems($"/test/{subDirectory}", SearchOption.AllDirectories, SearchPredicate));
+            UPath directory = $"/test/{subDirectory}";
+
+            // Zio enumerates a directory missing on disk as if it were empty, which would silently leave its tests out.
+            if (!fileSystem.DirectoryExists(directory))
+            {
+                throw new DirectoryNotFoundException(
+                    $"The test262 suite has no directory `{directory.ToRelative()}`. To read only a part of the suite, set SubDirectories to the directories it has.");
+            }
+
+            result = result.Concat(fileSystem.EnumerateItems(directory, SearchOption.AllDirectories, SearchPredicate));
         }
 
         return result;
