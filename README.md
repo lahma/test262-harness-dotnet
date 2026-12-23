@@ -1,4 +1,4 @@
-[![Build](https://github.com/lahma/test262-harness-dotnet/actions/workflows/build.yml/badge.svg)](https://github.com/sebastienros/jint/actions/workflows/build.yml)
+[![Build](https://github.com/lahma/test262-harness-dotnet/actions/workflows/build.yml/badge.svg)](https://github.com/lahma/test262-harness-dotnet/actions/workflows/build.yml)
 [![NuGet](https://img.shields.io/nuget/v/Test262Harness.svg)](https://www.nuget.org/packages/Test262Harness)
 [![NuGet](https://img.shields.io/nuget/vpre/Test262Harness.svg)](https://www.nuget.org/packages/Test262Harness)
 [![MyGet](https://img.shields.io/myget/test262harness/vpre/Test262Harness.svg?label=MyGet)](https://www.myget.org/feed/test262harness/package/nuget/Test262Harness)
@@ -21,7 +21,7 @@ test262 GitHub repository.
 * [esprima-dotnet](https://github.com/sebastienros/esprima-dotnet/tree/main/test/Esprima.Tests.Test262)
   * Generates NUnit test suite for parsing tests, also has [custom console logic](https://github.com/sebastienros/esprima-dotnet/blob/main/test/Esprima.Tests.Test262/Program.cs) to compare allow-list.txt for problematic files and progress getting the to parse properly 
 * [acornima](https://github.com/adams85/acornima/tree/master/test/Acornima.Tests.Test262)
-  * Generates NUnit test suite for parsing tests
+  * Generates TUnit test suite for parsing tests
 
 First you need need to install the required package to your test project, it should look similar to this:
 
@@ -155,9 +155,13 @@ public abstract partial class Test262Test
 ```
 
 
-And also the CLI tool for generating the test suite, run this in you test project directory.
+You also need the CLI tool that generates the test suite. Run this in your test project directory:
 
-`dotnet tool add Test262Harness.Console`
+```
+dotnet tool install Test262Harness.Console
+```
+
+It adds the tool to your tool manifest, `dotnet-tools.json`, and creates the manifest if there is none.
 
 When everything is installed, you should be able to run:
 
@@ -184,7 +188,8 @@ List of most important things you can tweak in configuration file:
 | ExcludedFeatures    | []                       | Any [feature](https://github.com/tc39/test262/blob/main/CONTRIBUTING.md#features) you want to ignore |
 | ExcludedFlags       | []                       | Any [flag](https://github.com/tc39/test262/blob/main/CONTRIBUTING.md#flags) you want to ignore       |
 | ExcludedDirectories | []                       | Any sub-directory you would like to ignore, for example annexB                                       |
-| ExcludedFiles       | []                       | List of specific files you would like to ignore                                                      |
+| ExcludedFiles       | []                       | Files you would like to ignore: exact paths, optionally for one mode only, or globs (see below)      |
+| ExcludedFilesSource | none                     | Text file with more `ExcludedFiles` entries, one per line (see below)                                |
 | NonParallelFeatures | []                       | Features whose generated test methods should be isolated from the parallel run                       |
 | NonParallelFlags    | []                       | Flags whose generated test methods should be isolated from the parallel run                          |
 | NonParallelFiles    | []                       | Specific files (exact path or glob) whose generated test methods should be isolated                  |
@@ -207,6 +212,13 @@ engine - so that only keeps more engines alive without finishing sooner: on the 
 it at one test per core took the run from ~45 s and a 12 GB peak working set to ~41 s and 6 GB.
 
 Exclusion maps to the `[Ignore]` attribute (NUnit) or `[Skip]` attribute (TUnit) in the generated test suite.
+
+An `ExcludedFiles` entry is one of:
+
+- An exact path below test262's `test/` directory, without the leading `test/`, such as `language/expressions/assignment/fn-name-lhs-cover.js`. It excludes both the strict and the non-strict run of the file. Append `(default)` to exclude only the non-strict run, or `(strict mode)` to exclude only the strict one: `language/expressions/assignment/fn-name-lhs-cover.js(strict mode)`.
+- A glob, such as `language/expressions/object/dstr-async-gen-meth-*`. A glob without a `/` matches the file name in any directory. Globs always exclude both runs; with a suffix they match nothing.
+
+`ExcludedFilesSource` is the path of a text file, relative to the directory you run the tool in, whose entries are added to those of `ExcludedFiles`. Empty lines and lines that start with `#` are skipped, and in this file an entry may start with `test/`.
 
 Non-parallel marking maps to `[Parallelizable(ParallelScope.None | ParallelScope.Children)]` (NUnit) or `[ParallelGroup("<Class>.<Method>")]` (TUnit) on the affected generated test method(s). NUnit gives such a method its own isolated queue, so the group never runs alongside the rest of the suite, while the cases *within* the group still run in parallel with each other. TUnit's parallel group does the same: each marked method is a group of its own, groups run one after another once the rest of the suite is done, and a group's cases run in parallel with each other. (TUnit's `[NotInParallel]` would instead run every case of the group one at a time.) That is what a timing-sensitive feature suite such as `Atomics.waitAsync` needs: those tests assert on elapsed time, and what makes them flaky is competing for CPU with the rest of the run, not running next to one another.
 
