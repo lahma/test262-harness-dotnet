@@ -30,6 +30,12 @@
       NuGet.Packaging new enough to bring 7.9.0 in on its own.
     -->
     <PackageReference Include="NuGet.Frameworks" Version="8.0.0" />
+
+    <!--
+      Fallout brings YamlDotNet 16.3.0, which has GHSA-r5w3-c3gf-w53h (fixed in 18.1.2). Remove once
+      Fallout asks for 18.1.2 or later itself (Fallout-build/Fallout#799).
+    -->
+    <PackageReference Include="YamlDotNet" Version="18.1.2" />
   </ItemGroup>
 
 </Project>
