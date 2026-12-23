@@ -179,7 +179,7 @@ List of most important things you can tweak in configuration file:
 | Key                 | Default                  | Description                                                                                          |
 |:--------------------|:-------------------------|------------------------------------------------------------------------------------------------------|
 | SuiteGitSha         | none                     | The GitHub commit to use when downloading the test suite                                             |
-| SuiteDirectory      | none                     | Alternatively, you can point to local repository root                                                |
+| SuiteDirectory      | none                     | Root of a local test262 checkout, used when `SuiteGitSha` is not set (see below)                     |
 | TargetPath          | none                     | Where to generate the file to                                                                        |
 | Namespace           | Test262Harness.TestSuite | Namespace for the generated source files                                                             |
 | TestFramework       | NUnit                    | Test framework to generate for: `NUnit` or `TUnit` (with xUnit assertions)                           |
@@ -193,6 +193,8 @@ List of most important things you can tweak in configuration file:
 | NonParallelFeatures | []                       | Features whose generated test methods should be isolated from the parallel run                       |
 | NonParallelFlags    | []                       | Flags whose generated test methods should be isolated from the parallel run                          |
 | NonParallelFiles    | []                       | Specific files (exact path or glob) whose generated test methods should be isolated                  |
+
+`SuiteDirectory` is an absolute path, or one relative to the directory you run the tool in. The generated tests read the suite from the same place. A relative path is written into them as a full path, so generate them on the machine that runs them. On Windows, write `C:/work/test262`; `/mnt/c/work/test262`, the only form that versions up to 1.5.0 accept there, still works.
 
 The generated attributes differ by framework:
 

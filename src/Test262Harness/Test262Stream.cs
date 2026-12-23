@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using Zio;
 using Zio.FileSystems;
 
@@ -29,6 +30,7 @@ public sealed class Test262Stream
     /// </summary>
     /// <param name="baseDirectory">
     /// Base directory to use, this should have "harness" and "test" sub-directories like in https://github.com/tc39/test262 .
+    /// A relative path starts from the current directory. On Windows, <c>/mnt/c/test262</c> also names <c>C:\test262</c>.
     /// </param>
     /// <param name="configure">
     /// Callback to call to configure options.
@@ -36,8 +38,24 @@ public sealed class Test262Stream
     /// <returns>A stream that can be enumerated.</returns>
     public static Test262Stream FromDirectory(string baseDirectory, Action<Test262StreamOptions>? configure = null)
     {
-        var fileSystem = new ReadOnlyFileSystem(new SubFileSystem(new PhysicalFileSystem(), baseDirectory));
-        return FromFileSystem(fileSystem, configure);
+        var physicalFileSystem = new PhysicalFileSystem();
+        var root = ToFileSystemPath(physicalFileSystem, baseDirectory);
+        return FromFileSystem(new ReadOnlyFileSystem(new SubFileSystem(physicalFileSystem, root)), configure);
+    }
+
+    /// <summary>
+    /// Converts a path of the operating system to the syntax Zio has for it, which is <c>/mnt/c/...</c> on Windows.
+    /// </summary>
+    /// <remarks>
+    /// That syntax was once the only one that worked on Windows, so settings files contain it, <c>//mnt/c/...</c>
+    /// included. It has to be recognized first: to Windows these are a directory of the current drive and a network share.
+    /// </remarks>
+    private static UPath ToFileSystemPath(PhysicalFileSystem fileSystem, string directory)
+    {
+        var path = new UPath(directory);
+        return Regex.IsMatch(path.FullName, "^/mnt/[a-zA-Z](/|$)")
+            ? path
+            : fileSystem.ConvertPathFromInternal(Path.GetFullPath(directory));
     }
 
     /// <summary>
