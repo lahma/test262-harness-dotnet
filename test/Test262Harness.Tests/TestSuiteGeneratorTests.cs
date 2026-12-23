@@ -64,7 +64,9 @@ public partial class TestSuiteGeneratorTests
         }
     }
 
-    private static async Task<string> GenerateBootstrapOutput(TestSuiteGeneratorOptions options)
+    private static async Task<string> GenerateBootstrapOutput(
+        TestSuiteGeneratorOptions options,
+        string suiteGitSha = "stable-sha-for-snapshot")
     {
         var fs = CreateFixture();
         var stream = Test262Stream.FromFileSystem(fs, opts =>
@@ -82,7 +84,7 @@ public partial class TestSuiteGeneratorTests
         {
             options.TargetPath = targetPath;
             options.Namespace = "Generated.Tests";
-            options.SuiteGitSha = "stable-sha-for-snapshot";
+            options.SuiteGitSha = suiteGitSha;
 
             var generator = new TestSuiteGenerator(options, usedSettingsFilePath: "stable-settings-path");
             await generator.Generate(stream);
@@ -209,6 +211,25 @@ public partial class TestSuiteGeneratorTests
             Parallel = false,
         });
         Snapshot.Verify(output, "cs");
+    }
+
+    /// <summary>
+    /// The generated tests open the suite from a working directory of their own, where a relative path leads elsewhere.
+    /// </summary>
+    [Test]
+    public async Task RelativeSuiteDirectoryIsWrittenAsAFullPath()
+    {
+        var output = await GenerateBootstrapOutput(new TestSuiteGeneratorOptions { SuiteDirectory = "../test262" }, suiteGitSha: "");
+        output.Should().Contain($"SuiteDirectory = @\"{Path.GetFullPath("../test262")}\";");
+    }
+
+    [TestCase("/mnt/c/work/test262", "")]
+    [TestCase("//mnt/c/work/test262", "")]
+    [TestCase("../test262", "stable-sha-for-snapshot")]
+    public async Task OtherSuiteDirectoriesAreWrittenAsConfigured(string suiteDirectory, string suiteGitSha)
+    {
+        var output = await GenerateBootstrapOutput(new TestSuiteGeneratorOptions { SuiteDirectory = suiteDirectory }, suiteGitSha);
+        output.Should().Contain($"SuiteDirectory = @\"{suiteDirectory}\";");
     }
 
     [Test]

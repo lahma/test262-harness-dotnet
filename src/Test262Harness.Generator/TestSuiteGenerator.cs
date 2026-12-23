@@ -184,8 +184,19 @@ public class TestSuiteGenerator
         context.SetValue("Version", typeof(TestSuiteGenerator).Assembly.GetName().Version?.ToString() ?? "");
         context.SetValue("SettingsFile", _usedSettingsFilePath ?? "<none>");
         context.SetValue("SuiteGitSha", _options.SuiteGitSha);
-        context.SetValue("SuiteDirectory", _options.SuiteDirectory);
+        context.SetValue("SuiteDirectory", GetSuiteDirectory());
         context.SetValue("TemplateSha", templateHash);
+    }
+
+    /// <summary>
+    /// The suite directory as the generated code names it. The generated tests open it from a working directory of
+    /// their own, so a relative path becomes a full one, unless they load the suite from GitHub and never open it.
+    /// </summary>
+    private string GetSuiteDirectory()
+    {
+        var directory = _options.SuiteDirectory;
+        var isOpenedByTests = string.IsNullOrWhiteSpace(_options.SuiteGitSha) && !string.IsNullOrWhiteSpace(directory);
+        return isOpenedByTests && !Path.IsPathRooted(directory) ? Path.GetFullPath(directory) : directory;
     }
 
     /// <summary>

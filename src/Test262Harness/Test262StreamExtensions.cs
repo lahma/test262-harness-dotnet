@@ -1,6 +1,5 @@
 using System.Diagnostics;
 using System.IO.Compression;
-using Zio.FileSystems;
 
 namespace Test262Harness;
 
@@ -68,7 +67,7 @@ public static class Test262StreamExtensions
             return Test262Stream.FromZipArchive(archive, zipSubDirectory, configure);
         }
 
-        var directory = Path.Combine(tempPath, zipSubDirectory);
+        var directory = Path.GetFullPath(Path.Combine(tempPath, zipSubDirectory));
         if (!Directory.Exists(directory))
         {
             // Extract next to the target and move it into place, so an interrupted extraction never leaves
@@ -96,11 +95,9 @@ public static class Test262StreamExtensions
             }
         }
 
-        // Zio addresses the physical file system with its own path syntax (/mnt/c/... on Windows).
-        var sourcePath = new PhysicalFileSystem().ConvertPathFromInternal(directory).FullName;
-        logOptions.LogInfo("Building test262stream from path {0}", sourcePath);
+        logOptions.LogInfo("Building test262stream from path {0}", directory);
 
-        return Test262Stream.FromDirectory(sourcePath, configure);
+        return Test262Stream.FromDirectory(directory, configure);
     }
 
     private static async Task Download(

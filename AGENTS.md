@@ -18,7 +18,7 @@ Two kinds of change need more than the tests:
 ## Generated code
 
 - Change the NUnit and TUnit templates (`src/Test262Harness.Generator/Templates`) together, unless the change concerns one framework only. Keep the README's settings table and its table of NUnit and TUnit attributes in step.
-- The same input has to generate the same test code on every run and every machine, so that regenerating a suite shows only real changes: no times, random values or culture-dependent ordering. Only the header comment names the command line and the settings file.
+- The same input has to generate the same test code on every run and every machine, so that regenerating a suite shows only real changes: no times, random values or culture-dependent ordering. Only the header comment names the command line and the settings file. The one exception is a relative `SuiteDirectory`: the generated tests open it from another working directory, so the generator writes its full path.
 - `Snapshot.Verify` compares the output with `test/Test262Harness.Tests/Snapshots/*.verified.cs`. A failing test writes a `*.received.cs` next to the verified file: read the difference, then copy it over the verified file to accept it.
 - A new setting goes into `TestSuiteGeneratorOptions` and the README's settings table, and into `GenerateCommand` in `src/Test262Harness.Console/Program.cs` when the command line should override it.
 
