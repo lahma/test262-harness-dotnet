@@ -1,6 +1,7 @@
 using System.Collections.Concurrent;
 using System.Globalization;
 using System.Reflection;
+using System.Runtime.CompilerServices;
 using JavaScriptEngineSwitcher.Core;
 using JavaScriptEngineSwitcher.Jint;
 using Spectre.Console;
@@ -16,7 +17,7 @@ public static class Program
         var rootTestDirectory = Path.Combine(projectRoot, "node_modules", "test262");
         if (!Directory.Exists(rootTestDirectory))
         {
-            AnsiConsole.Markup(CultureInfo.InvariantCulture, "[red]Could not find test262 test suite from {0}, did you forget to run npm ci?[/]", rootTestDirectory);
+            AnsiConsole.MarkupInterpolated(CultureInfo.InvariantCulture, $"[red]Could not find test262 test suite from {rootTestDirectory}, did you forget to run npm ci?[/]");
             return -1;
         }
 
@@ -25,13 +26,13 @@ public static class Program
             options.LogInfo = (s, objects) =>
             {
                 s = s.Replace("{0}", "[yellow]{0}[/]").Replace("{1}", "[yellow]{1}[/]");
-                AnsiConsole.MarkupLine(CultureInfo.InvariantCulture, s, objects);
+                AnsiConsole.MarkupLineInterpolated(CultureInfo.InvariantCulture, FormattableStringFactory.Create(s, objects));
             };
             options.LogError = (s, objects) =>
             {
                 s = $"[red]{s}[/]";
                 s = s.Replace("{0}", "[yellow]{0}[/]").Replace("{1}", "[yellow]{1}[/]");
-                AnsiConsole.MarkupLine(CultureInfo.InvariantCulture, s, objects);
+                AnsiConsole.MarkupLineInterpolated(CultureInfo.InvariantCulture, FormattableStringFactory.Create(s, objects));
             };
         });
 
@@ -72,7 +73,7 @@ public static class Program
 
                 foreach (var pair in targets)
                 {
-                    var testTask = ctx.AddTask($"[{pair.Key}] Running tests", maxValue: test262Files.Count);
+                    var testTask = ctx.AddTask(Markup.Escape($"[{pair.Key}] Running tests"), maxValue: test262Files.Count);
 
                     var options = new Test262RunnerOptions {
                         Execute = file =>

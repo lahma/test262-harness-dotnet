@@ -1,6 +1,7 @@
 ﻿using System.ComponentModel;
 using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
+using System.Runtime.CompilerServices;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using Spectre.Console;
@@ -68,11 +69,11 @@ internal sealed class GenerateCommand : AsyncCommand<GenerateCommand.Settings>
             options = await JsonSerializer.DeserializeAsync(stream, SettingsJsonContext.Default.TestSuiteGeneratorOptions, cancellationToken);
             usedSettingsFilePath = settingsFilePath;
 
-            AnsiConsole.MarkupLine(CultureInfo.InvariantCulture, "Read settings from [yellow]{0}[/]", settingsFilePath);
+            AnsiConsole.MarkupLineInterpolated(CultureInfo.InvariantCulture, $"Read settings from [yellow]{settingsFilePath}[/]");
         }
         else
         {
-            AnsiConsole.MarkupLine(CultureInfo.InvariantCulture, "Settings file [yellow]{0}[/] not found, using command line options", settingsFilePath);
+            AnsiConsole.MarkupLineInterpolated(CultureInfo.InvariantCulture, $"Settings file [yellow]{settingsFilePath}[/] not found, using command line options");
         }
 
         options ??= new TestSuiteGeneratorOptions();
@@ -88,26 +89,26 @@ internal sealed class GenerateCommand : AsyncCommand<GenerateCommand.Settings>
             options.LogInfo = (s, objects) =>
             {
                 s = s.Replace("{0}", "[yellow]{0}[/]").Replace("{1}", "[yellow]{1}[/]");
-                AnsiConsole.MarkupLine(CultureInfo.InvariantCulture, s, objects);
+                AnsiConsole.MarkupLineInterpolated(CultureInfo.InvariantCulture, FormattableStringFactory.Create(s, objects));
             };
             options.LogError = (s, objects) =>
             {
                 s = $"[red]{s}[/]";
                 s = s.Replace("{0}", "[yellow]{0}[/]").Replace("{1}", "[yellow]{1}[/]");
-                AnsiConsole.MarkupLine(CultureInfo.InvariantCulture, s, objects);
+                AnsiConsole.MarkupLineInterpolated(CultureInfo.InvariantCulture, FormattableStringFactory.Create(s, objects));
             };
         };
 
         Test262Stream test262Stream;
         if (!string.IsNullOrWhiteSpace(options.SuiteGitSha))
         {
-            AnsiConsole.MarkupLine($"Downloading from GitHub repository using commit [yellow]{options.SuiteGitSha}[/]");
+            AnsiConsole.MarkupLineInterpolated(CultureInfo.InvariantCulture, $"Downloading from GitHub repository using commit [yellow]{options.SuiteGitSha}[/]");
             test262Stream = await Test262StreamExtensions.FromGitHub(options.SuiteGitSha, configure: configureOptions);
         }
         else if (!string.IsNullOrWhiteSpace(options.SuiteDirectory))
         {
             test262Stream = Test262Stream.FromDirectory(options.SuiteDirectory, configureOptions);
-            AnsiConsole.MarkupLine($"Loading from file repository at [yellow]{options.SuiteDirectory}[/]");
+            AnsiConsole.MarkupLineInterpolated(CultureInfo.InvariantCulture, $"Loading from file repository at [yellow]{options.SuiteDirectory}[/]");
         }
         else
         {

@@ -29,6 +29,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\Test262Harness\Test262Harness.csproj" />
+    <ProjectReference Include="..\..\src\Test262Harness.Console\Test262Harness.Console.csproj" />
     <ProjectReference Include="..\..\src\Test262Harness.Generator\Test262Harness.Generator.csproj" />
   </ItemGroup>
 
